@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/db";
 import MatchRow, { type MatchRowData } from "@/components/MatchRow";
+import PushButton from "@/components/PushButton";
+import { getPublicKey } from "@/lib/push";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Liveticker" };
@@ -18,7 +20,10 @@ export default async function LivetickerPage() {
 
   return (
     <div className="space-y-10">
-      <h1 className="text-2xl font-bold text-[var(--club-secondary)]">Liveticker</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-[var(--club-secondary)]">Liveticker</h1>
+        <PushButton vapidPublicKey={getPublicKey()} />
+      </div>
 
       {live.length > 0 && (
         <section>

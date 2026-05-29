@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import LiveTickerFeed, { type TickerEventDTO } from "@/components/LiveTickerFeed";
+import PushButton from "@/components/PushButton";
+import { getPublicKey } from "@/lib/push";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +55,10 @@ export default async function TickerDetailPage(props: PageProps<"/liveticker/[id
         {formatDateTime(match.kickoff)}
         {match.location ? ` · ${match.location}` : ""}
       </p>
+
+      <div className="mt-4 flex justify-center">
+        <PushButton vapidPublicKey={getPublicKey()} />
+      </div>
 
       <div className="mt-3">
         <LiveTickerFeed

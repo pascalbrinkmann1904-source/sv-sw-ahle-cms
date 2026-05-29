@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import { getClub } from "@/lib/club";
@@ -8,6 +8,10 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+export const viewport: Viewport = {
+  themeColor: "#1f2937",
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   const club = await getClub();
   return {
@@ -16,6 +20,9 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s · ${club.name}`,
     },
     description: `Offizielle Website des ${club.name}. News, Spielplan, Tabelle, Liveticker und Mannschaften.`,
+    manifest: "/manifest.webmanifest",
+    icons: { icon: "/icon.svg", apple: "/icon.svg" },
+    appleWebApp: { capable: true, title: club.shortName || club.name, statusBarStyle: "default" },
   };
 }
 

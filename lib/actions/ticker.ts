@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireAuth } from "@/lib/auth";
+import { sendPushToAll } from "@/lib/push";
 
 export type TickerEventState = {
   id: number;
@@ -27,6 +28,23 @@ function revalidate(matchId: number) {
   revalidatePath(`/liveticker/${matchId}`);
   revalidatePath("/liveticker");
   revalidatePath("/");
+}
+
+/** Push-Benachrichtigung mit aktuellem Spielkontext verschicken (Fehler werden ignoriert). */
+async function notifyMatch(
+  matchId: number,
+  make: (ctx: { home: string; away: string; homeGoals: number; awayGoals: number }) => { title: string; body: string },
+) {
+  try {
+    const m = await prisma.match.findUnique({ where: { id: matchId }, include: { team: true } });
+    if (!m) return;
+    const home = m.isHome ? m.team.name : m.opponent;
+    const away = m.isHome ? m.opponent : m.team.name;
+    const { title, body } = make({ home, away, homeGoals: m.homeGoals ?? 0, awayGoals: m.awayGoals ?? 0 });
+    await sendPushToAll({ title, body, url: `/liveticker/${matchId}` });
+  } catch {
+    // Push darf den Ticker nie blockieren
+  }
 }
 
 async function loadState(matchId: number): Promise<TickerState> {
@@ -73,6 +91,17 @@ export async function tickerSetStatus(matchId: number, status: string, minute: n
       data: { matchId, type: ev.type, text: ev.text, minute: status === "live" ? 0 : minute },
     });
   }
+
+  // Push: Anpfiff / Abpfiff
+  if (status === "live") {
+    await notifyMatch(matchId, ({ home, away }) => ({ title: "🟢 Anpfiff", body: `${home} – ${away}` }));
+  } else if (status === "beendet") {
+    await notifyMatch(matchId, ({ home, away, homeGoals, awayGoals }) => ({
+      title: "⏹ Abpfiff",
+      body: `Endstand: ${home} ${homeGoals}:${awayGoals} ${away}`,
+    }));
+  }
+
   revalidate(matchId);
   return loadState(matchId);
 }
@@ -126,6 +155,11 @@ export async function tickerAddEvent(input: AddEventInput): Promise<TickerState>
           ? { homeGoals: (match.homeGoals ?? 0) + 1 }
           : { awayGoals: (match.awayGoals ?? 0) + 1 },
     });
+    // Push: Tor (mit aktualisiertem Spielstand)
+    await notifyMatch(matchId, ({ home, away, homeGoals, awayGoals }) => ({
+      title: "⚽ Tor!",
+      body: `${home} ${homeGoals}:${awayGoals} ${away}`,
+    }));
   }
 
   revalidate(matchId);
