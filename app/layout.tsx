@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
-import { getClub } from "@/lib/club";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -9,37 +10,31 @@ const geistSans = Geist({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#1f2937",
+  themeColor: "#0a0a0c",
 };
 
-export async function generateMetadata(): Promise<Metadata> {
-  const club = await getClub();
-  return {
-    title: {
-      default: club.name,
-      template: `%s · ${club.name}`,
-    },
-    description: `Offizielle Website des ${club.name}. News, Spielplan, Tabelle, Liveticker und Mannschaften.`,
-    manifest: "/manifest.webmanifest",
-    icons: { icon: "/icon.svg", apple: "/icon.svg" },
-    appleWebApp: { capable: true, title: club.shortName || club.name, statusBarStyle: "default" },
-  };
-}
+export const metadata: Metadata = {
+  metadataBase: new URL("https://brinkmann-group.de"),
+  title: {
+    default: "Brinkmann Group",
+    template: "%s · Brinkmann Group",
+  },
+  description:
+    "Die Brinkmann Group vereint Brinkmann Media und Brinkmann Movie – Medienproduktion und Film aus einer Hand.",
+};
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const club = await getClub();
-  const themeStyle = {
-    ["--club-primary" as string]: club.primaryColor,
-    ["--club-secondary" as string]: club.secondaryColor,
-  } as React.CSSProperties;
-
   return (
-    <html lang="de" className={`${geistSans.variable} h-full antialiased`} style={themeStyle}>
-      <body className="flex min-h-full flex-col">{children}</body>
+    <html lang="de" className={`${geistSans.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        <SiteHeader />
+        <main className="flex-1">{children}</main>
+        <SiteFooter />
+      </body>
     </html>
   );
 }
