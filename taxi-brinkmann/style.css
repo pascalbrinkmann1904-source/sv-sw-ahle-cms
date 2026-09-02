@@ -1,0 +1,511 @@
+/* ==========================================================================
+   Taxi Brinkmann – Gemeinsames Stylesheet
+   ========================================================================== */
+
+:root {
+  --gelb: #ffcc00;
+  --gelb-dunkel: #e6b800;
+  --schwarz: #1a1a1a;
+  --grau-dunkel: #2b2b2b;
+  --grau: #666;
+  --grau-hell: #f4f4f4;
+  --weiss: #ffffff;
+  --schatten: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --radius: 10px;
+  --breite: 1140px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: var(--schwarz);
+  line-height: 1.6;
+  background: var(--weiss);
+}
+
+a {
+  color: var(--schwarz);
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--breite);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* -------------------------------------------------------------- Header/Nav */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--schwarz);
+  border-bottom: 4px solid var(--gelb);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  max-width: var(--breite);
+  margin: 0 auto;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--weiss);
+  letter-spacing: 0.5px;
+}
+
+.logo .mark {
+  background: var(--gelb);
+  color: var(--schwarz);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 900;
+}
+
+.nav ul {
+  list-style: none;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.nav ul a {
+  color: var(--weiss);
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: background 0.2s, color 0.2s;
+}
+
+.nav ul a:hover,
+.nav ul a.aktiv {
+  background: var(--gelb);
+  color: var(--schwarz);
+}
+
+.nav .tel {
+  background: var(--gelb);
+  color: var(--schwarz);
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nav .tel:hover {
+  background: var(--gelb-dunkel);
+}
+
+/* ------------------------------------------------------------------ Hero */
+.hero {
+  background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='40' height='40' fill='%231a1a1a'/%3E%3Cpath d='M0 40L40 0' stroke='%23333' stroke-width='2'/%3E%3C/svg%3E");
+  color: var(--weiss);
+  text-align: center;
+  padding: 90px 20px;
+}
+
+.hero h1 {
+  font-size: 2.8rem;
+  margin-bottom: 16px;
+}
+
+.hero p {
+  font-size: 1.25rem;
+  max-width: 640px;
+  margin: 0 auto 28px;
+  color: #eee;
+}
+
+.badge {
+  display: inline-block;
+  background: var(--gelb);
+  color: var(--schwarz);
+  padding: 6px 16px;
+  border-radius: 30px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 20px;
+  letter-spacing: 0.5px;
+}
+
+/* --------------------------------------------------------------- Buttons */
+.btn {
+  display: inline-block;
+  background: var(--gelb);
+  color: var(--schwarz);
+  padding: 13px 28px;
+  border-radius: 8px;
+  font-weight: 700;
+  transition: transform 0.15s, background 0.2s;
+}
+
+.btn:hover {
+  background: var(--gelb-dunkel);
+  transform: translateY(-2px);
+}
+
+.btn.outline {
+  background: transparent;
+  color: var(--weiss);
+  border: 2px solid var(--gelb);
+  margin-left: 10px;
+}
+
+.btn.outline:hover {
+  background: var(--gelb);
+  color: var(--schwarz);
+}
+
+/* -------------------------------------------------------------- Sections */
+section.block {
+  padding: 70px 0;
+}
+
+section.block.grau {
+  background: var(--grau-hell);
+}
+
+.section-titel {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.section-titel h2 {
+  font-size: 2rem;
+  display: inline-block;
+  padding-bottom: 10px;
+  border-bottom: 4px solid var(--gelb);
+}
+
+.section-titel p {
+  color: var(--grau);
+  margin-top: 14px;
+  max-width: 620px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ------------------------------------------------------------------ Grid */
+.grid {
+  display: grid;
+  gap: 26px;
+}
+
+.grid.drei {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.grid.vier {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.card {
+  background: var(--weiss);
+  border-radius: var(--radius);
+  box-shadow: var(--schatten);
+  overflow: hidden;
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+}
+
+.card .inhalt {
+  padding: 24px;
+}
+
+.card h3 {
+  margin-bottom: 8px;
+  font-size: 1.2rem;
+}
+
+.icon {
+  font-size: 2.4rem;
+  margin-bottom: 12px;
+}
+
+/* ------------------------------------------------------------- Leistungen */
+.leistung {
+  text-align: center;
+  padding: 30px 22px;
+}
+
+/* ------------------------------------------------------------------ Team */
+.team-foto {
+  height: 240px;
+  background: var(--grau-dunkel);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 5rem;
+  color: var(--gelb);
+}
+
+.team .inhalt {
+  text-align: center;
+}
+
+.team .rolle {
+  color: var(--gelb-dunkel);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.team .beschreibung {
+  color: var(--grau);
+  font-size: 0.95rem;
+  margin-top: 10px;
+}
+
+/* --------------------------------------------------------------- Fuhrpark */
+.auto-foto {
+  height: 200px;
+  background: linear-gradient(135deg, var(--gelb) 0%, var(--gelb-dunkel) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4.5rem;
+}
+
+.merkmale {
+  list-style: none;
+  margin-top: 14px;
+}
+
+.merkmale li {
+  padding: 5px 0;
+  color: var(--grau);
+  font-size: 0.95rem;
+}
+
+.merkmale li::before {
+  content: "✓";
+  color: var(--gelb-dunkel);
+  font-weight: 900;
+  margin-right: 8px;
+}
+
+/* --------------------------------------------------------------- Kontakt */
+.kontakt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+
+.kontakt-info li {
+  list-style: none;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px 0;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.kontakt-info .k-icon {
+  font-size: 1.6rem;
+  background: var(--gelb);
+  border-radius: 8px;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kontakt-info strong {
+  display: block;
+}
+
+.kontakt-info span {
+  color: var(--grau);
+}
+
+form label {
+  display: block;
+  font-weight: 600;
+  margin: 14px 0 6px;
+}
+
+form input,
+form textarea,
+form select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+form input:focus,
+form textarea:focus,
+form select:focus {
+  outline: none;
+  border-color: var(--gelb-dunkel);
+  box-shadow: 0 0 0 3px rgba(255, 204, 0, 0.25);
+}
+
+form button {
+  margin-top: 20px;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.hinweis {
+  font-size: 0.85rem;
+  color: var(--grau);
+  margin-top: 12px;
+}
+
+.karte {
+  margin-top: 40px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--schatten);
+  height: 320px;
+  background: #ddd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--grau);
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------- CTA-Band */
+.cta {
+  background: var(--gelb);
+  text-align: center;
+  padding: 54px 20px;
+}
+
+.cta h2 {
+  font-size: 1.9rem;
+  margin-bottom: 10px;
+}
+
+.cta p {
+  margin-bottom: 24px;
+  font-size: 1.1rem;
+}
+
+.cta .btn {
+  background: var(--schwarz);
+  color: var(--weiss);
+}
+
+.cta .btn:hover {
+  background: var(--grau-dunkel);
+}
+
+/* ----------------------------------------------------------------- Footer */
+footer {
+  background: var(--schwarz);
+  color: #bbb;
+  padding: 50px 0 24px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+footer h4 {
+  color: var(--weiss);
+  margin-bottom: 14px;
+  font-size: 1.05rem;
+}
+
+footer .logo {
+  margin-bottom: 12px;
+}
+
+footer ul {
+  list-style: none;
+}
+
+footer ul li {
+  padding: 4px 0;
+}
+
+footer ul a {
+  color: #bbb;
+  transition: color 0.2s;
+}
+
+footer ul a:hover {
+  color: var(--gelb);
+}
+
+.footer-unten {
+  border-top: 1px solid #383838;
+  padding-top: 20px;
+  text-align: center;
+  font-size: 0.88rem;
+  color: #888;
+}
+
+/* --------------------------------------------------------------- Responsive */
+@media (max-width: 900px) {
+  .grid.drei,
+  .grid.vier {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .kontakt-grid {
+    grid-template-columns: 1fr;
+  }
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero h1 {
+    font-size: 2rem;
+  }
+  .grid.drei,
+  .grid.vier {
+    grid-template-columns: 1fr;
+  }
+  .nav {
+    justify-content: center;
+  }
+  .btn.outline {
+    margin-left: 0;
+    margin-top: 10px;
+  }
+}

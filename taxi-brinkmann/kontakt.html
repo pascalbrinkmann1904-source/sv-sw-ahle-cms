@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kontakt – Taxi Brinkmann</title>
+  <meta name="description" content="So erreichen Sie Taxi Brinkmann: Telefon, E-Mail und Adresse. Rund um die Uhr für Sie da." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <nav class="nav">
+      <a href="index.html" class="logo"><span class="mark">TB</span> Taxi Brinkmann</a>
+      <ul>
+        <li><a href="index.html">Start</a></li>
+        <li><a href="team.html">Team</a></li>
+        <li><a href="fuhrpark.html">Fuhrpark</a></li>
+        <li><a href="kontakt.html" class="aktiv">Kontakt</a></li>
+      </ul>
+      <a href="tel:+4952119876543" class="tel">📞 0521 - 98 76 543</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" style="padding: 60px 20px;">
+    <span class="badge">Wir sind für Sie da</span>
+    <h1>Kontakt</h1>
+    <p>Rufen Sie uns an oder schreiben Sie uns – rund um die Uhr, 7 Tage die Woche.</p>
+  </section>
+
+  <!-- Kontakt -->
+  <section class="block">
+    <div class="container">
+      <div class="kontakt-grid">
+
+        <!-- Info -->
+        <div>
+          <h2 style="margin-bottom: 20px;">So erreichen Sie uns</h2>
+          <ul class="kontakt-info">
+            <li>
+              <div class="k-icon">📞</div>
+              <div>
+                <strong>Telefon (24 h)</strong>
+                <span><a href="tel:+4952119876543">0521 - 98 76 543</a></span>
+              </div>
+            </li>
+            <li>
+              <div class="k-icon">✉️</div>
+              <div>
+                <strong>E-Mail</strong>
+                <span><a href="mailto:info@taxi-brinkmann.de">info@taxi-brinkmann.de</a></span>
+              </div>
+            </li>
+            <li>
+              <div class="k-icon">📍</div>
+              <div>
+                <strong>Adresse</strong>
+                <span>Bahnhofstraße 12<br />33602 Bielefeld</span>
+              </div>
+            </li>
+            <li>
+              <div class="k-icon">🕒</div>
+              <div>
+                <strong>Erreichbarkeit</strong>
+                <span>Täglich 24 Stunden · 365 Tage im Jahr</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Formular -->
+        <div>
+          <h2 style="margin-bottom: 20px;">Schreiben Sie uns</h2>
+          <form onsubmit="event.preventDefault(); document.getElementById('danke').style.display='block'; this.reset();">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" placeholder="Ihr Name" required />
+
+            <label for="telefon">Telefon</label>
+            <input type="tel" id="telefon" name="telefon" placeholder="Ihre Telefonnummer" />
+
+            <label for="email">E-Mail</label>
+            <input type="email" id="email" name="email" placeholder="ihre@email.de" required />
+
+            <label for="anliegen">Ihr Anliegen</label>
+            <textarea id="anliegen" name="anliegen" rows="5" placeholder="Wie können wir Ihnen helfen?" required></textarea>
+
+            <button type="submit" class="btn">Nachricht senden</button>
+            <p id="danke" style="display:none; color: #1a7a1a; font-weight:600; margin-top:14px;">
+              ✓ Vielen Dank! Ihre Nachricht wurde (in dieser Demo) abgeschickt.
+            </p>
+            <p class="hinweis">Hinweis: Dies ist eine Beispiel-Website. Das Formular versendet keine echten Nachrichten.</p>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- Karte (Platzhalter) -->
+      <div class="karte">
+        🗺️ &nbsp; Kartenausschnitt – Bahnhofstraße 12, 33602 Bielefeld
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="logo"><span class="mark">TB</span> Taxi Brinkmann</a>
+          <p>Ihr zuverlässiges Taxiunternehmen – 24 Stunden am Tag, 7 Tage die Woche für Sie unterwegs.</p>
+        </div>
+        <div>
+          <h4>Seiten</h4>
+          <ul>
+            <li><a href="index.html">Start</a></li>
+            <li><a href="team.html">Team</a></li>
+            <li><a href="fuhrpark.html">Fuhrpark</a></li>
+            <li><a href="kontakt.html">Kontakt</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Kontakt</h4>
+          <ul>
+            <li>📞 0521 - 98 76 543</li>
+            <li>✉️ info@taxi-brinkmann.de</li>
+            <li>📍 Bahnhofstraße 12, 33602 Bielefeld</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-unten">
+        © 2026 Taxi Brinkmann · Beispiel-Website · Alle Angaben ohne Gewähr
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
