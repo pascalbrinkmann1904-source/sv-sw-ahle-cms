@@ -1,0 +1,901 @@
+<title>Taxi Brinkmann</title>
+<meta name="description" content="Modernes Taxiunternehmen mit Live-Buchung und Standortverfolgung." />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
+  :root{
+    color-scheme: dark;
+    --ink:#0b0e15;
+    --ink-2:#0e131d;
+    --surface:#141a26;
+    --surface-2:#1a2231;
+    --raised:#1f2838;
+    --line:rgba(255,255,255,.08);
+    --line-2:rgba(255,255,255,.14);
+    --text:#eef2f8;
+    --mist:#98a3ba;
+    --dim:#6b7690;
+    --taxi:#ffd23f;
+    --taxi-deep:#ffb01f;
+    --taxi-soft:rgba(255,210,63,.14);
+    --go:#37e08a;
+    --go-soft:rgba(55,224,138,.14);
+    --radius:20px;
+    --radius-sm:13px;
+    --shadow:0 24px 60px -24px rgba(0,0,0,.7);
+    --maxw:1180px;
+    --font-display:'Bricolage Grotesque', 'Manrope', system-ui, sans-serif;
+    --font-body:'Manrope', system-ui, sans-serif;
+    --font-mono:'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:var(--font-body);
+    background:var(--ink);
+    color:var(--text);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+  h1,h2,h3{font-family:var(--font-display);font-weight:800;line-height:1.02;text-wrap:balance;margin:0;letter-spacing:-.02em}
+  p{margin:0}
+  :focus-visible{outline:2px solid var(--taxi);outline-offset:3px;border-radius:6px}
+
+  .wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:22px}
+  .eyebrow{
+    font-family:var(--font-mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--taxi);display:inline-flex;align-items:center;gap:9px;
+  }
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--taxi);opacity:.6}
+
+  /* ---------- background glow ---------- */
+  .bg-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .bg-veil{position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:
+      radial-gradient(900px 500px at 78% -8%, rgba(255,178,31,.16), transparent 60%),
+      radial-gradient(700px 600px at 8% 20%, rgba(60,90,200,.10), transparent 60%),
+      linear-gradient(180deg, rgba(11,14,21,.2), rgba(11,14,21,.85) 70%, var(--ink));
+  }
+  .page{position:relative;z-index:2}
+
+  /* ---------- nav ---------- */
+  header.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;
+    backdrop-filter:blur(14px);background:rgba(11,14,21,.62);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;gap:20px;height:66px}
+  .brand{display:flex;align-items:center;gap:11px;font-family:var(--font-display);font-weight:800;font-size:19px;letter-spacing:-.01em}
+  .lamp{width:34px;height:20px;border-radius:6px 6px 5px 5px;position:relative;
+    background:linear-gradient(180deg,var(--taxi),var(--taxi-deep));
+    box-shadow:0 0 18px rgba(255,210,63,.55), inset 0 -2px 0 rgba(0,0,0,.25);flex:none}
+  .lamp::before{content:"TAXI";position:absolute;inset:0;display:grid;place-items:center;
+    font-family:var(--font-mono);font-weight:700;font-size:8px;letter-spacing:.12em;color:#3a2a00}
+  .brand b{color:var(--text)}
+  .brand span{color:var(--taxi)}
+  .nav-links{display:flex;gap:6px;margin-left:8px}
+  .nav-links a{padding:8px 13px;border-radius:9px;color:var(--mist);font-weight:600;font-size:14.5px;transition:.2s}
+  .nav-links a:hover{color:var(--text);background:var(--surface)}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .status-pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:12px;
+    color:var(--go);background:var(--go-soft);border:1px solid rgba(55,224,138,.25);padding:7px 12px;border-radius:100px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--go);box-shadow:0 0 0 0 rgba(55,224,138,.6);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(55,224,138,.5)}70%{box-shadow:0 0 0 9px rgba(55,224,138,0)}100%{box-shadow:0 0 0 0 rgba(55,224,138,0)}}
+  .btn{border:none;border-radius:11px;font-weight:700;font-size:14.5px;padding:11px 18px;transition:transform .15s, box-shadow .2s, background .2s;display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+  .btn-primary{background:linear-gradient(180deg,var(--taxi),var(--taxi-deep));color:#241a00;box-shadow:0 10px 26px -10px rgba(255,190,40,.7)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 34px -12px rgba(255,190,40,.85)}
+  .btn-ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2)}
+  .btn-ghost:hover{background:var(--raised);transform:translateY(-2px)}
+  .nav-phone{color:var(--text);font-weight:700;font-family:var(--font-mono);font-size:14px;letter-spacing:.02em}
+  .burger{display:none}
+
+  /* ---------- hero ---------- */
+  .hero{padding-top:60px;padding-bottom:40px}
+  .hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:46px;align-items:center}
+  .hero h1{font-size:clamp(42px,6vw,78px);margin-top:22px}
+  .hero h1 .glow{color:var(--taxi);position:relative}
+  .hero-sub{color:var(--mist);font-size:clamp(16px,1.5vw,19px);max-width:46ch;margin-top:20px}
+  .hero-cta{display:flex;gap:13px;flex-wrap:wrap;margin-top:30px}
+  .hero-metrics{display:flex;gap:28px;margin-top:36px;flex-wrap:wrap}
+  .hm b{font-family:var(--font-display);font-size:30px;display:block;line-height:1}
+  .hm span{color:var(--dim);font-size:13px;font-family:var(--font-mono);letter-spacing:.04em}
+  .reveal{opacity:0;transform:translateY(18px);animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards}
+  .d1{animation-delay:.05s}.d2{animation-delay:.16s}.d3{animation-delay:.28s}.d4{animation-delay:.4s}.d5{animation-delay:.52s}
+  @keyframes rise{to{opacity:1;transform:none}}
+
+  /* ---------- booking card ---------- */
+  .book-card{background:linear-gradient(180deg,var(--surface),var(--ink-2));border:1px solid var(--line-2);
+    border-radius:24px;padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .book-card::before{content:"";position:absolute;inset:0;border-radius:24px;padding:1px;pointer-events:none;
+    background:linear-gradient(140deg,rgba(255,210,63,.5),transparent 40%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.5}
+  .book-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .book-head h3{font-size:20px}
+  .book-head .tag{font-family:var(--font-mono);font-size:11px;color:var(--taxi);background:var(--taxi-soft);padding:5px 10px;border-radius:100px;letter-spacing:.08em}
+  .field{position:relative;margin-bottom:11px}
+  .field label{position:absolute;left:42px;top:9px;font-size:11px;color:var(--dim);font-family:var(--font-mono);letter-spacing:.05em;text-transform:uppercase;pointer-events:none}
+  .field .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--taxi);width:18px;height:18px}
+  .field input,.field select{width:100%;background:var(--ink-2);border:1px solid var(--line);border-radius:13px;
+    color:var(--text);font-family:inherit;font-size:15px;font-weight:600;padding:26px 14px 10px 42px;transition:.2s}
+  .field input::placeholder{color:var(--dim);font-weight:500}
+  .field input:focus,.field select:focus{border-color:var(--taxi);background:var(--surface)}
+  .field select{appearance:none;cursor:pointer}
+  .pin-line{position:absolute;left:22px;top:44px;bottom:44px;width:2px;background:repeating-linear-gradient(var(--line-2) 0 4px,transparent 4px 8px);z-index:0}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .veh-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 13px}
+  .veh{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:11px 6px 9px;text-align:center;transition:.18s;position:relative}
+  .veh:hover{border-color:var(--line-2)}
+  .veh.on{border-color:var(--taxi);background:var(--taxi-soft)}
+  .veh svg{width:26px;height:18px;display:block;margin:0 auto 5px;color:var(--text)}
+  .veh b{font-size:12.5px;display:block}
+  .veh span{font-size:10.5px;color:var(--dim);font-family:var(--font-mono)}
+  .veh input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+  .estimate{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--ink-2);
+    border:1px dashed var(--line-2);border-radius:14px;padding:12px 15px;margin-bottom:13px}
+  .estimate .lbl{font-size:11px;color:var(--dim);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em}
+  .estimate .val{font-family:var(--font-display);font-size:26px;font-weight:800;color:var(--taxi)}
+  .estimate .meta{font-family:var(--font-mono);font-size:12px;color:var(--mist);text-align:right}
+  .book-submit{width:100%;justify-content:center;font-size:16px;padding:15px}
+  .fineprint{font-size:11px;color:var(--dim);text-align:center;margin-top:11px;font-family:var(--font-mono)}
+
+  /* booking confirmation overlay inside card */
+  .confirm{position:absolute;inset:0;background:linear-gradient(180deg,var(--surface),var(--ink-2));
+    border-radius:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+    padding:30px;gap:8px;opacity:0;transform:scale(.97);pointer-events:none;transition:.35s cubic-bezier(.2,.8,.2,1)}
+  .confirm.on{opacity:1;transform:none;pointer-events:auto}
+  .check{width:74px;height:74px;border-radius:50%;background:var(--go-soft);border:2px solid var(--go);display:grid;place-items:center;margin-bottom:6px}
+  .check svg{width:36px;height:36px;color:var(--go)}
+  .confirm h3{font-size:24px}
+  .confirm p{color:var(--mist);font-size:14px;max-width:30ch}
+  .confirm .drv{display:flex;align-items:center;gap:12px;background:var(--ink-2);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-top:8px}
+  .confirm .drv .ava{width:44px;height:44px;border-radius:50%;flex:none;background:linear-gradient(140deg,#2b3550,#151b28);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;color:var(--taxi)}
+  .confirm .drv .t{text-align:left}
+  .confirm .drv .t b{font-size:14.5px}
+  .confirm .drv .t span{font-size:12px;color:var(--dim);font-family:var(--font-mono)}
+
+  /* ---------- section shell ---------- */
+  section{position:relative}
+  .sec{padding-block:70px}
+  .sec-head{max-width:60ch}
+  .sec-head h2{font-size:clamp(30px,4vw,46px);margin-top:16px}
+  .sec-head p{color:var(--mist);margin-top:14px;font-size:16px}
+
+  /* ---------- live map ---------- */
+  .live-grid{display:grid;grid-template-columns:1.35fr .85fr;gap:22px;margin-top:34px;align-items:stretch}
+  .map-shell{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line-2);
+    background:#0a0f18;min-height:440px;box-shadow:var(--shadow)}
+  #mapCanvas{display:block;width:100%;height:100%}
+  .map-badge{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:8px;
+    font-family:var(--font-mono);font-size:12px;background:rgba(10,15,24,.72);backdrop-filter:blur(8px);
+    border:1px solid var(--line-2);padding:8px 12px;border-radius:100px;color:var(--text)}
+  .map-legend{position:absolute;bottom:14px;left:14px;display:flex;gap:14px;flex-wrap:wrap;
+    font-family:var(--font-mono);font-size:11px;color:var(--mist);background:rgba(10,15,24,.72);
+    backdrop-filter:blur(8px);border:1px solid var(--line);padding:8px 12px;border-radius:12px}
+  .map-legend i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:middle}
+
+  .track{background:linear-gradient(180deg,var(--surface),var(--ink-2));border:1px solid var(--line-2);
+    border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:15px}
+  .track h3{font-size:19px}
+  .eta-box{display:flex;align-items:baseline;gap:10px}
+  .eta-box b{font-family:var(--font-display);font-size:54px;line-height:.9;color:var(--taxi)}
+  .eta-box small{font-family:var(--font-mono);color:var(--mist);font-size:13px}
+  .prog{height:8px;border-radius:100px;background:var(--ink-2);overflow:hidden;border:1px solid var(--line)}
+  .prog i{display:block;height:100%;width:12%;border-radius:100px;background:linear-gradient(90deg,var(--taxi-deep),var(--taxi));transition:width .4s linear}
+  .route-line{display:flex;flex-direction:column;gap:2px;font-size:13.5px}
+  .route-line .r{display:flex;gap:11px;align-items:flex-start;padding:6px 0}
+  .route-line .mk{width:12px;height:12px;border-radius:50%;margin-top:4px;flex:none}
+  .route-line .mk.a{background:var(--go);box-shadow:0 0 0 4px var(--go-soft)}
+  .route-line .mk.b{background:var(--taxi);box-shadow:0 0 0 4px var(--taxi-soft)}
+  .route-line .stem{width:2px;height:20px;margin-left:5px;background:repeating-linear-gradient(var(--line-2) 0 3px,transparent 3px 7px)}
+  .route-line .r b{display:block;font-size:14px}
+  .route-line .r span{color:var(--dim);font-size:11.5px;font-family:var(--font-mono)}
+  .drv-card{display:flex;align-items:center;gap:13px;background:var(--ink-2);border:1px solid var(--line);border-radius:14px;padding:13px}
+  .drv-card .ava{width:50px;height:50px;border-radius:50%;flex:none;background:linear-gradient(140deg,#2b3550,#151b28);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;color:var(--taxi);font-size:18px;position:relative}
+  .drv-card .ava::after{content:"";position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;background:var(--go);border:2px solid var(--ink-2)}
+  .drv-card .info b{font-size:15px;display:flex;align-items:center;gap:7px}
+  .drv-card .info .plate{font-family:var(--font-mono);font-size:11px;background:#eef2f8;color:#111;padding:1px 6px;border-radius:4px;font-weight:700;letter-spacing:.05em}
+  .drv-card .info span{color:var(--dim);font-size:12.5px;font-family:var(--font-mono)}
+  .track-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .track-actions .btn{justify-content:center;font-size:13.5px;padding:11px}
+  .idle-note{font-size:12px;color:var(--dim);font-family:var(--font-mono);text-align:center;line-height:1.5}
+
+  /* ---------- services ---------- */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+  .card{background:linear-gradient(180deg,var(--surface),var(--ink-2));border:1px solid var(--line);
+    border-radius:var(--radius);padding:24px;transition:.25s;position:relative;overflow:hidden}
+  .card:hover{transform:translateY(-4px);border-color:var(--line-2)}
+  .card .ic{width:46px;height:46px;border-radius:13px;background:var(--taxi-soft);display:grid;place-items:center;color:var(--taxi);margin-bottom:16px}
+  .card .ic svg{width:24px;height:24px}
+  .card h3{font-size:19px}
+  .card p{color:var(--mist);font-size:14.5px;margin-top:9px}
+
+  /* fleet */
+  .fleet{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px}
+  .fcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:20px 18px;text-align:center;transition:.25s}
+  .fcard:hover{border-color:var(--taxi);transform:translateY(-3px)}
+  .fcard .car{width:100%;height:66px;color:var(--text)}
+  .fcard h3{font-size:17px;margin-top:6px}
+  .fcard p{color:var(--dim);font-size:12.5px;font-family:var(--font-mono);margin-top:5px}
+  .fcard .cap{margin-top:10px;font-size:12px;color:var(--taxi);font-family:var(--font-mono)}
+
+  /* stats band */
+  .band{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:10px}
+  .band-in{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding-block:40px}
+  .stat b{font-family:var(--font-display);font-size:clamp(34px,4vw,50px);display:block;line-height:1;background:linear-gradient(180deg,#fff,var(--taxi));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .stat span{color:var(--mist);font-size:13.5px;margin-top:8px;display:block}
+
+  /* CTA */
+  .cta-final{background:linear-gradient(140deg,var(--taxi),var(--taxi-deep));border-radius:26px;padding:46px;
+    color:#231800;position:relative;overflow:hidden;margin-block:20px}
+  .cta-final h2{font-size:clamp(28px,4vw,44px);color:#231800;max-width:18ch}
+  .cta-final p{margin-top:12px;max-width:44ch;font-weight:600;color:#3a2a00}
+  .cta-final .btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+  .cta-final .btn-dark{background:#161018;color:var(--taxi)}
+  .cta-final .btn-dark:hover{transform:translateY(-2px)}
+  .cta-final .btn-light{background:rgba(0,0,0,.14);color:#231800;border:1px solid rgba(0,0,0,.2)}
+  .cta-final .car-bg{position:absolute;right:-20px;bottom:-30px;width:280px;opacity:.16;color:#231800}
+
+  /* footer */
+  footer{border-top:1px solid var(--line);padding-block:44px 30px;margin-top:20px}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:26px}
+  .foot-grid h4{font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 14px}
+  .foot-grid a,.foot-grid p{display:block;color:var(--mist);font-size:14px;margin-bottom:9px}
+  .foot-grid a:hover{color:var(--taxi)}
+  .foot-brand p{max-width:34ch;color:var(--dim);margin-top:12px}
+  .foot-bottom{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:34px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:12.5px;font-family:var(--font-mono)}
+
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,120%);z-index:80;
+    background:var(--raised);border:1px solid var(--line-2);border-radius:14px;padding:13px 18px;
+    display:flex;align-items:center;gap:11px;box-shadow:var(--shadow);font-size:14px;font-weight:600;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+  .toast.on{transform:translate(-50%,0)}
+  .toast .dot{background:var(--taxi)}
+
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:34px}
+    .live-grid{grid-template-columns:1fr}
+    .cards{grid-template-columns:1fr 1fr}
+    .fleet{grid-template-columns:1fr 1fr}
+    .band-in{grid-template-columns:1fr 1fr;gap:28px}
+    .foot-grid{grid-template-columns:1fr 1fr}
+    .nav-links,.nav-phone{display:none}
+    .map-shell{min-height:380px}
+  }
+  @media (max-width:560px){
+    .wrap{padding-inline:16px}
+    .cards{grid-template-columns:1fr}
+    .veh-row{grid-template-columns:1fr 1fr}
+    .cta-final{padding:30px}
+    .track-actions{grid-template-columns:1fr}
+    .foot-grid{grid-template-columns:1fr 1fr}
+    .status-pill{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .reveal{animation:none;opacity:1;transform:none}
+    .dot{animation:none}
+  }
+</style>
+
+<canvas class="bg-canvas" id="bgCanvas" aria-hidden="true"></canvas>
+<div class="bg-veil" aria-hidden="true"></div>
+
+<div class="page">
+<header class="nav">
+  <div class="wrap nav-in">
+    <a href="#top" class="brand"><span class="lamp" aria-hidden="true"></span><b>Taxi&nbsp;<span>Brinkmann</span></b></a>
+    <nav class="nav-links">
+      <a href="#buchen">Buchen</a>
+      <a href="#live">Live-Standort</a>
+      <a href="#service">Leistungen</a>
+      <a href="#flotte">Flotte</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+    <div class="nav-right">
+      <span class="status-pill"><span class="dot"></span> 7 Fahrzeuge in der Nähe</span>
+      <a href="tel:+4954510000000" class="nav-phone">☎ 0 54 51 · 00 00 00</a>
+      <a href="#buchen" class="btn btn-primary">Fahrt buchen</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero wrap" id="buchen">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow reveal d1">Rund um die Uhr · 365 Tage</span>
+        <h1 class="reveal d2">Dein Taxi ist<br><span class="glow">schon unterwegs.</span></h1>
+        <p class="hero-sub reveal d3">Buche in 30&nbsp;Sekunden eine Fahrt und verfolge dein Taxi live auf der Karte — vom Antippen bis zur Ankunft. Zuverlässig, freundlich, immer pünktlich.</p>
+        <div class="hero-cta reveal d4">
+          <a href="#buchen" class="btn btn-primary">Jetzt Fahrt buchen
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a href="#live" class="btn btn-ghost">Taxi live orten</a>
+        </div>
+        <div class="hero-metrics reveal d5">
+          <div class="hm"><b>Ø 5&nbsp;Min</b><span>Wartezeit</span></div>
+          <div class="hm"><b>4,9 ★</b><span>2.400+ Bewertungen</span></div>
+          <div class="hm"><b>24/7</b><span>erreichbar</span></div>
+        </div>
+      </div>
+
+      <!-- BOOKING CARD -->
+      <div class="book-card reveal d3" id="bookCard">
+        <div class="book-head">
+          <h3>Fahrt buchen</h3>
+          <span class="tag">LIVE-VERFÜGBARKEIT</span>
+        </div>
+        <form id="bookForm" autocomplete="off">
+          <div style="position:relative">
+            <span class="pin-line" aria-hidden="true"></span>
+            <div class="field">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+              <label for="from">Abholung</label>
+              <input id="from" name="from" placeholder="z. B. Bahnhof, Hauptstraße 12" value="Bahnhof, Ibbenbüren" required />
+            </div>
+            <div class="field">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              <label for="to">Ziel</label>
+              <input id="to" name="to" placeholder="Wohin soll es gehen?" value="Flughafen Münster/Osnabrück" required />
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+              <label for="date">Datum</label>
+              <input id="date" name="date" type="date" required />
+            </div>
+            <div class="field">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <label for="time">Uhrzeit</label>
+              <input id="time" name="time" type="time" required />
+            </div>
+          </div>
+
+          <div class="veh-row" role="radiogroup" aria-label="Fahrzeugklasse">
+            <label class="veh on"><input type="radio" name="veh" value="standard" data-mult="1" data-cap="4" checked />
+              <svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 17h36M9 17V12l4-6h22l4 6v5"/><circle cx="15" cy="17" r="2.4"/><circle cx="33" cy="17" r="2.4"/></svg>
+              <b>Standard</b><span>1–4 Pers.</span></label>
+            <label class="veh"><input type="radio" name="veh" value="kombi" data-mult="1.15" data-cap="4" />
+              <svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 17h38M8 17V9l3-4h26l3 4v8"/><circle cx="15" cy="17" r="2.4"/><circle cx="33" cy="17" r="2.4"/></svg>
+              <b>Kombi</b><span>viel Gepäck</span></label>
+            <label class="veh"><input type="radio" name="veh" value="premium" data-mult="1.6" data-cap="3" />
+              <svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 17h36M10 17v-4l4-5h20l4 5v4"/><circle cx="15" cy="17" r="2.4"/><circle cx="33" cy="17" r="2.4"/></svg>
+              <b>Premium</b><span>E-Klasse</span></label>
+            <label class="veh"><input type="radio" name="veh" value="xl" data-mult="1.4" data-cap="8" />
+              <svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 17h38M7 17V7h34v10"/><circle cx="14" cy="17" r="2.4"/><circle cx="34" cy="17" r="2.4"/></svg>
+              <b>Van XL</b><span>bis 8 Pers.</span></label>
+          </div>
+
+          <div class="estimate">
+            <div>
+              <div class="lbl">Geschätzter Preis</div>
+              <div class="val" id="estPrice">€ 42,60</div>
+            </div>
+            <div class="meta" id="estMeta">≈ 18 km · 24 Min<br>Grundpreis 3,90 € + 2,20 €/km</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary book-submit">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            Fahrt jetzt anfragen
+          </button>
+          <p class="fineprint">Kostenlose Stornierung · Festpreis per WhatsApp bestätigt</p>
+        </form>
+
+        <!-- confirmation -->
+        <div class="confirm" id="confirm" aria-live="polite">
+          <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div>
+          <h3>Taxi bestellt!</h3>
+          <p id="confirmText">Dein Fahrer ist unterwegs und erreicht dich in wenigen Minuten.</p>
+          <div class="drv">
+            <div class="ava">MB</div>
+            <div class="t"><b>Michael B.</b><span id="confirmPlate">ST · TB 4021 · 4,9 ★</span></div>
+          </div>
+          <a href="#live" class="btn btn-primary" style="margin-top:12px" id="toLive">Live auf der Karte verfolgen</a>
+          <button class="btn btn-ghost" style="margin-top:2px" id="newBooking">Neue Buchung</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE -->
+  <section class="sec wrap" id="live">
+    <div class="sec-head">
+      <span class="eyebrow">Live-Standort</span>
+      <h2>Sieh in Echtzeit, wo dein Taxi ist.</h2>
+      <p>Kein nervöses Warten am Straßenrand mehr. Verfolge dein Fahrzeug live auf der Karte, sieh die genaue Ankunftszeit und behalte deine Route im Blick.</p>
+    </div>
+
+    <div class="live-grid">
+      <div class="map-shell">
+        <canvas id="mapCanvas"></canvas>
+        <div class="map-badge"><span class="dot"></span> <span id="mapStatus">Taxi TB&nbsp;4021 · in der Nähe</span></div>
+        <div class="map-legend">
+          <span><i style="background:var(--taxi)"></i>Dein Taxi</span>
+          <span><i style="background:var(--go)"></i>Abholung</span>
+          <span><i style="background:#7d8bb0"></i>Freie Taxis</span>
+        </div>
+      </div>
+
+      <aside class="track" id="trackPanel">
+        <h3>Ankunft in</h3>
+        <div class="eta-box"><b id="etaNum">4</b><small>Minuten<br>≈ 1,2 km entfernt</small></div>
+        <div class="prog"><i id="progBar"></i></div>
+
+        <div class="route-line">
+          <div class="r"><span class="mk a"></span><div><b id="rFrom">Bahnhof, Ibbenbüren</b><span>Abholpunkt</span></div></div>
+          <div class="stem"></div>
+          <div class="r"><span class="mk b"></span><div><b id="rTo">Flughafen Münster/Osnabrück</b><span>Ziel · ≈ 18 km</span></div></div>
+        </div>
+
+        <div class="drv-card">
+          <div class="ava">MB</div>
+          <div class="info">
+            <b>Michael B. <span class="plate">ST·TB 4021</span></b>
+            <span>Mercedes E-Klasse · Schwarz · 4,9 ★</span>
+          </div>
+        </div>
+
+        <div class="track-actions">
+          <a href="tel:+4954510000000" class="btn btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5c0 8 7 15 15 15l2.5-2.5-4-4-2.5 1.5A12 12 0 0 1 9 9l1.5-2.5-4-4Z"/></svg>
+            Fahrer anrufen</a>
+          <button class="btn btn-ghost" id="shareBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8 11l8-4M8 13l8 4"/></svg>
+            Fahrt teilen</button>
+        </div>
+        <p class="idle-note" id="idleNote">Beispielansicht — buche oben eine Fahrt, um dein echtes Taxi live zu verfolgen.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="sec wrap" id="service">
+    <div class="sec-head">
+      <span class="eyebrow">Leistungen</span>
+      <h2>Für jede Fahrt der richtige Weg.</h2>
+      <p>Ob spontan um die Ecke oder geplant zum Flughafen — Taxi Brinkmann bringt dich sicher ans Ziel.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12l3-8h14l3 8M4 12h16v6H4zM7 18v2M17 18v2"/><circle cx="7.5" cy="15" r="1"/><circle cx="16.5" cy="15" r="1"/></svg></div>
+        <h3>Stadt- & Nahverkehr</h3>
+        <p>Schnell von A nach B — Einkauf, Arzttermin oder Feierabend. Immer ein freies Taxi in der Nähe.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16l9-3 9 3M12 13V4M12 4l4 3M12 4L8 7M5 20h14"/></svg></div>
+        <h3>Flughafentransfer</h3>
+        <p>Pünktlich zum Flieger und entspannt zurück. Festpreis, Gepäckhilfe und Flugüberwachung inklusive.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11Z"/><path d="M9 10h6"/></svg></div>
+        <h3>Kranken- & Dialysefahrten</h3>
+        <p>Anerkannt für Krankenkassen. Barrierefreie Fahrzeuge und geschulte Fahrer für sichere Wege.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+        <h3>Kurier- & Botenfahrten</h3>
+        <p>Dokumente, Pakete, Medikamente — wir liefern zuverlässig und schnell, auch kurzfristig.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V9l7-6 7 6v12M9 21v-6h6v6"/></svg></div>
+        <h3>Business & Events</h3>
+        <p>Repräsentative Premium-Fahrzeuge für Geschäftstermine, Hochzeiten und besondere Anlässe.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3>Vorbestellung</h3>
+        <p>Fahrt für morgen früh schon heute sichern. Wir sind rechtzeitig da — garantiert.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="band">
+    <div class="wrap band-in">
+      <div class="stat"><b>24/7</b><span>An 365 Tagen für dich unterwegs</span></div>
+      <div class="stat"><b>7</b><span>Fahrzeuge im aktiven Einsatz</span></div>
+      <div class="stat"><b>4,9★</b><span>aus 2.400+ Fahrgast-Bewertungen</span></div>
+      <div class="stat"><b>Ø 5&nbsp;Min</b><span>durchschnittliche Wartezeit</span></div>
+    </div>
+  </section>
+
+  <!-- FLEET -->
+  <section class="sec wrap" id="flotte">
+    <div class="sec-head">
+      <span class="eyebrow">Unsere Flotte</span>
+      <h2>Gepflegt, modern, für jeden Anlass.</h2>
+    </div>
+    <div class="fleet">
+      <div class="fcard">
+        <svg class="car" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M14 44h92M24 44V32l14-14h44l14 14v12"/><circle cx="36" cy="44" r="6"/><circle cx="84" cy="44" r="6"/><path d="M40 20h30l8 10H36z"/></svg>
+        <h3>Standard</h3>
+        <p>VW / Toyota</p>
+        <div class="cap">1–4 Personen</div>
+      </div>
+      <div class="fcard">
+        <svg class="car" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 44h96M22 44V28l12-10h52l10 12v14"/><circle cx="36" cy="44" r="6"/><circle cx="86" cy="44" r="6"/><path d="M38 20h44l6 8H36z"/></svg>
+        <h3>Kombi</h3>
+        <p>Für viel Gepäck</p>
+        <div class="cap">1–4 Pers. · XL Kofferraum</div>
+      </div>
+      <div class="fcard">
+        <svg class="car" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M14 44h92M26 44V33l12-12h40l12 12v11"/><circle cx="38" cy="44" r="6"/><circle cx="82" cy="44" r="6"/><path d="M42 23h30l7 9H37z"/></svg>
+        <h3>Premium</h3>
+        <p>Mercedes E-Klasse</p>
+        <div class="cap">1–3 Pers. · Business</div>
+      </div>
+      <div class="fcard">
+        <svg class="car" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10 44h100M18 44V18h84v26"/><circle cx="34" cy="44" r="6"/><circle cx="86" cy="44" r="6"/><path d="M30 20v24M54 20v24M78 20v24"/></svg>
+        <h3>Van XL</h3>
+        <p>Mercedes V-Klasse</p>
+        <div class="cap">bis 8 Personen</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="sec wrap" id="kontakt">
+    <div class="cta-final">
+      <svg class="car-bg" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="3"><path d="M14 44h92M24 44V32l14-14h44l14 14v12"/><circle cx="36" cy="44" r="6"/><circle cx="84" cy="44" r="6"/></svg>
+      <span class="eyebrow" style="color:#3a2a00">Jetzt Fahrt sichern</span>
+      <h2>Ein Anruf, ein Klick — und wir sind unterwegs.</h2>
+      <p>Buche online in wenigen Sekunden oder ruf uns rund um die Uhr an. Dein Taxi Brinkmann steht bereit.</p>
+      <div class="btns">
+        <a href="tel:+4954510000000" class="btn btn-dark">☎ 0 54 51 · 00 00 00</a>
+        <a href="#buchen" class="btn btn-light">Online buchen</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="#top" class="brand"><span class="lamp" aria-hidden="true"></span><b>Taxi&nbsp;<span>Brinkmann</span></b></a>
+        <p>Dein zuverlässiger Taxipartner in der Region — modern, freundlich und rund um die Uhr für dich unterwegs.</p>
+      </div>
+      <div>
+        <h4>Fahren</h4>
+        <a href="#buchen">Fahrt buchen</a>
+        <a href="#live">Live-Standort</a>
+        <a href="#flotte">Unsere Flotte</a>
+        <a href="#service">Leistungen</a>
+      </div>
+      <div>
+        <h4>Service</h4>
+        <a href="#service">Flughafentransfer</a>
+        <a href="#service">Krankenfahrten</a>
+        <a href="#service">Kurierdienst</a>
+        <a href="#service">Vorbestellung</a>
+      </div>
+      <div>
+        <h4>Kontakt</h4>
+        <p>☎ 0 54 51 · 00 00 00</p>
+        <p>hallo@taxi-brinkmann.de</p>
+        <p>Musterstraße 1<br>49477 Ibbenbüren</p>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Taxi Brinkmann · Alle Rechte vorbehalten</span>
+      <span>Impressum · Datenschutz · AGB</span>
+    </div>
+  </div>
+</footer>
+</div>
+
+<div class="toast" id="toast"><span class="dot"></span><span id="toastMsg">Fahrt angefragt!</span></div>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- prefill date/time ---------- */
+  try{
+    var now = new Date(Date.now() + 15*60000);
+    var dEl = document.getElementById('date'), tEl = document.getElementById('time');
+    dEl.value = now.toISOString().slice(0,10);
+    tEl.value = ('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
+  }catch(e){}
+
+  /* ---------- deterministic pseudo distance from strings ---------- */
+  function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0);}
+  function estimate(){
+    var from=document.getElementById('from').value.trim();
+    var to=document.getElementById('to').value.trim();
+    var mult=parseFloat(document.querySelector('input[name=veh]:checked').getAttribute('data-mult'))||1;
+    var base = from&&to ? (hashStr(from+'>'+to)%3300)/100 + 2.5 : 12; // 2.5 .. 35.5 km
+    var km = Math.max(1.6, base);
+    var minutes = Math.round(km*1.35 + 4);
+    var price = (3.90 + km*2.20) * mult;
+    document.getElementById('estPrice').textContent = '€ ' + price.toFixed(2).replace('.',',');
+    document.getElementById('estMeta').innerHTML = '≈ '+km.toFixed(0)+' km · '+minutes+' Min<br>Grundpreis 3,90 € + 2,20 €/km';
+    return {km:km, minutes:minutes, price:price};
+  }
+
+  document.getElementById('bookForm').addEventListener('input', estimate);
+  document.querySelectorAll('input[name=veh]').forEach(function(r){
+    r.addEventListener('change', function(){
+      document.querySelectorAll('.veh').forEach(function(v){v.classList.remove('on');});
+      r.closest('.veh').classList.add('on');
+      estimate();
+    });
+  });
+  estimate();
+
+  /* ---------- toast ---------- */
+  var toast=document.getElementById('toast'), toastT;
+  function showToast(msg){
+    document.getElementById('toastMsg').textContent=msg;
+    toast.classList.add('on');
+    clearTimeout(toastT);
+    toastT=setTimeout(function(){toast.classList.remove('on');},3200);
+  }
+
+  /* ---------- driver pool ---------- */
+  var drivers=[
+    {n:'Michael B.', i:'MB', plate:'ST·TB 4021', car:'Mercedes E-Klasse · Schwarz'},
+    {n:'Sandra K.', i:'SK', plate:'ST·TB 1188', car:'VW Passat Kombi · Silber'},
+    {n:'Ahmet Y.', i:'AY', plate:'ST·TB 3007', car:'Toyota Prius · Weiß'},
+    {n:'Petra L.', i:'PL', plate:'ST·TB 5540', car:'Mercedes V-Klasse · Schwarz'}
+  ];
+
+  /* ---------- booking submit ---------- */
+  var confirm=document.getElementById('confirm'), rideActive=false;
+  document.getElementById('bookForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var est=estimate();
+    var drv=drivers[Math.floor(Math.random()*drivers.length)];
+    var from=document.getElementById('from').value.trim()||'Abholpunkt';
+    var to=document.getElementById('to').value.trim()||'Ziel';
+    var eta=Math.max(2, Math.round(2+Math.random()*4));
+
+    // fill confirm card
+    confirm.querySelector('.ava').textContent=drv.i;
+    confirm.querySelector('.t b').textContent=drv.n;
+    document.getElementById('confirmPlate').textContent=drv.plate+' · 4,9 ★';
+    document.getElementById('confirmText').textContent='Dein Fahrer '+drv.n.split(' ')[0]+' ist in ca. '+eta+' Minuten bei dir. Festpreis ca. € '+est.price.toFixed(2).replace('.',',')+'.';
+    confirm.classList.add('on');
+    showToast('Taxi bestellt — '+drv.n.split(' ')[0]+' kommt!');
+
+    // update live panel
+    document.getElementById('rFrom').textContent=from;
+    document.getElementById('rTo').textContent=to+' · ≈ '+est.km.toFixed(0)+' km';
+    var dc=document.querySelector('#trackPanel .drv-card');
+    dc.querySelector('.ava').textContent=drv.i;
+    dc.querySelector('.info b').innerHTML=drv.n+' <span class="plate">'+drv.plate.replace('·','·')+'</span>';
+    dc.querySelector('.info span').textContent=drv.car+' · 4,9 ★';
+    document.getElementById('mapStatus').textContent='Taxi '+drv.plate.split(' ')[1]+' · unterwegs zu dir';
+    document.getElementById('idleNote').textContent='Live verfolgt — '+drv.n.split(' ')[0]+' nähert sich deinem Abholpunkt.';
+    if(window.startRide) window.startRide(eta);
+    rideActive=true;
+  });
+  document.getElementById('newBooking').addEventListener('click', function(){
+    confirm.classList.remove('on');
+  });
+  document.getElementById('toLive').addEventListener('click', function(){
+    confirm.classList.remove('on');
+  });
+  document.getElementById('shareBtn').addEventListener('click', function(){
+    showToast('Live-Link kopiert — teile ihn mit deinen Liebsten.');
+  });
+
+  /* =====================================================
+     BACKGROUND — drifting light streaks (night road)
+     ===================================================== */
+  (function(){
+    var c=document.getElementById('bgCanvas'), x=c.getContext('2d'), W,H,dpr,streaks=[];
+    function size(){
+      dpr=Math.min(window.devicePixelRatio||1,2);
+      W=c.clientWidth;H=c.clientHeight;
+      c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+    }
+    function mk(){return {x:Math.random()*W, y:Math.random()*H, len:30+Math.random()*90, sp:.15+Math.random()*.6, w:.6+Math.random()*1.4, hue:Math.random()<.7?52:210, a:.05+Math.random()*.22};}
+    function init(){size();streaks=[];for(var i=0;i<46;i++)streaks.push(mk());}
+    function frame(){
+      x.clearRect(0,0,W,H);
+      for(var i=0;i<streaks.length;i++){
+        var s=streaks[i];
+        var col = s.hue===52 ? 'rgba(255,210,63,' : 'rgba(120,150,230,';
+        var g=x.createLinearGradient(s.x,s.y,s.x,s.y+s.len);
+        g.addColorStop(0,col+'0)');g.addColorStop(1,col+s.a+')');
+        x.strokeStyle=g;x.lineWidth=s.w;x.lineCap='round';
+        x.beginPath();x.moveTo(s.x,s.y);x.lineTo(s.x,s.y+s.len);x.stroke();
+        if(!reduce){s.y+=s.sp*4;if(s.y>H+s.len){s.y=-s.len;s.x=Math.random()*W;}}
+      }
+      if(!reduce) raf=requestAnimationFrame(frame);
+    }
+    var raf;
+    init();frame();
+    window.addEventListener('resize',function(){cancelAnimationFrame(raf);init();frame();});
+  })();
+
+  /* =====================================================
+     LIVE MAP — stylised city grid + moving taxi
+     ===================================================== */
+  (function(){
+    var c=document.getElementById('mapCanvas'), x=c.getContext('2d');
+    var W,H,dpr,t=0,raf;
+    var route=[], nearby=[], taxiPos={x:0,y:0}, pickup={x:0,y:0}, drop={x:0,y:0};
+    var etaTotal=null, etaLeft=0, lastTick=0, progress=0;
+
+    function size(){
+      dpr=Math.min(window.devicePixelRatio||1,2);
+      W=c.clientWidth;H=c.clientHeight||440;
+      c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+      buildRoute();
+    }
+    function buildRoute(){
+      // route in canvas coords — a city-street style polyline
+      var pts=[[.12,.80],[.30,.80],[.30,.55],[.52,.55],[.52,.32],[.74,.32],[.74,.18],[.88,.18]];
+      route=pts.map(function(p){return {x:p[0]*W, y:p[1]*H};});
+      pickup=route[0]; drop=route[route.length-1];
+      // nearby idle taxis
+      nearby=[
+        {x:.20*W,y:.30*H,vx:.15,vy:0},
+        {x:.66*W,y:.68*H,vx:0,vy:-.12},
+        {x:.44*W,y:.85*H,vx:.1,vy:.05},
+        {x:.82*W,y:.50*H,vx:-.08,vy:0}
+      ];
+      taxiPos={x:route[0].x, y:route[0].y};
+    }
+    function lerp(a,b,t){return a+(b-a)*t;}
+    // position along polyline by fraction 0..1
+    function alongRoute(f){
+      var total=0, segs=[];
+      for(var i=0;i<route.length-1;i++){var d=Math.hypot(route[i+1].x-route[i].x,route[i+1].y-route[i].y);segs.push(d);total+=d;}
+      var target=f*total, acc=0;
+      for(var j=0;j<segs.length;j++){
+        if(acc+segs[j]>=target){
+          var lt=(target-acc)/segs[j];
+          return {x:lerp(route[j].x,route[j+1].x,lt), y:lerp(route[j].y,route[j+1].y,lt),
+                  ang:Math.atan2(route[j+1].y-route[j].y, route[j+1].x-route[j].x)};
+        }
+        acc+=segs[j];
+      }
+      var last=route[route.length-1];
+      return {x:last.x,y:last.y,ang:0};
+    }
+
+    function roundRect(g,rx,ry,w,h,r){g.beginPath();g.moveTo(rx+r,ry);g.arcTo(rx+w,ry,rx+w,ry+h,r);g.arcTo(rx+w,ry+h,rx,ry+h,r);g.arcTo(rx,ry+h,rx,ry,r);g.arcTo(rx,ry,rx+w,ry,r);g.closePath();}
+
+    function drawGrid(){
+      // ground
+      x.fillStyle='#0a0f18';x.fillRect(0,0,W,H);
+      // blocks
+      var cols=7, rows=5, gx=W/cols, gy=H/rows, pad=8;
+      for(var i=0;i<cols;i++)for(var j=0;j<rows;j++){
+        x.fillStyle = (i+j)%2? '#101725' : '#0e1420';
+        roundRect(x, i*gx+pad, j*gy+pad, gx-pad*2, gy-pad*2, 6); x.fill();
+        // window dots
+        x.fillStyle='rgba(255,210,63,.05)';
+        if((i*3+j)%2===0){ x.fillRect(i*gx+pad+6, j*gy+pad+6, 4,4); }
+      }
+      // road seams
+      x.strokeStyle='rgba(255,255,255,.04)';x.lineWidth=1;
+      for(var a=1;a<cols;a++){x.beginPath();x.moveTo(a*gx,0);x.lineTo(a*gx,H);x.stroke();}
+      for(var b=1;b<rows;b++){x.beginPath();x.moveTo(0,b*gy);x.lineTo(W,b*gy);x.stroke();}
+    }
+
+    function drawRoute(){
+      // full route dim
+      x.lineJoin='round';x.lineCap='round';
+      x.strokeStyle='rgba(255,255,255,.10)';x.lineWidth=9;
+      x.beginPath();x.moveTo(route[0].x,route[0].y);for(var i=1;i<route.length;i++)x.lineTo(route[i].x,route[i].y);x.stroke();
+      // travelled portion glowing up to taxi
+      var f = progress;
+      x.strokeStyle='rgba(255,210,63,.9)';x.lineWidth=5;x.shadowColor='rgba(255,210,63,.7)';x.shadowBlur=12;
+      x.beginPath();x.moveTo(route[0].x,route[0].y);
+      // approximate travelled path by sampling
+      var steps=Math.max(2,Math.floor(f*60));
+      for(var s=1;s<=steps;s++){var p=alongRoute(f*s/steps);x.lineTo(p.x,p.y);}
+      x.stroke();x.shadowBlur=0;
+    }
+
+    function pin(px,py,color,pulse){
+      if(pulse){var r=6+Math.sin(t*0.12)*3;x.fillStyle=color.replace(')',',.18)').replace('rgb','rgba');
+        x.beginPath();x.arc(px,py,12+r,0,7);x.fill();}
+      x.fillStyle=color;x.beginPath();x.arc(px,py,6,0,7);x.fill();
+      x.fillStyle='#0a0f18';x.beginPath();x.arc(px,py,2.4,0,7);x.fill();
+    }
+
+    function drawTaxi(px,py,ang){
+      x.save();x.translate(px,py);x.rotate(ang);
+      // glow
+      x.shadowColor='rgba(255,210,63,.9)';x.shadowBlur=16;
+      x.fillStyle='#ffd23f';roundRect(x,-11,-7,22,14,4);x.fill();
+      x.shadowBlur=0;
+      // roof sign
+      x.fillStyle='#231800';x.fillRect(-3,-3,6,3);
+      // windshield
+      x.fillStyle='rgba(20,26,38,.85)';x.fillRect(4,-5,4,10);
+      // headlights
+      x.fillStyle='rgba(255,255,255,.9)';x.fillRect(10,-5,1.6,3);x.fillRect(10,2,1.6,3);
+      x.restore();
+    }
+    function drawIdle(px,py){
+      x.save();x.translate(px,py);
+      x.fillStyle='rgba(125,139,176,.85)';roundRect(x,-8,-5,16,10,3);x.fill();
+      x.fillStyle='rgba(10,15,24,.6)';x.fillRect(2,-3.5,3,7);
+      x.restore();
+    }
+
+    function tick(ts){
+      t++;
+      if(!lastTick)lastTick=ts;
+      var dt=(ts-lastTick)/1000;lastTick=ts;
+
+      drawGrid();
+      drawRoute();
+
+      // nearby idle taxis wander
+      for(var i=0;i<nearby.length;i++){var n=nearby[i];
+        if(!reduce){n.x+=n.vx;n.y+=n.vy;
+          if(n.x<W*.08||n.x>W*.92)n.vx*=-1;if(n.y<H*.08||n.y>H*.92)n.vy*=-1;}
+        drawIdle(n.x,n.y);
+      }
+
+      // pins
+      pin(pickup.x,pickup.y,'#37e08a',true);
+      pin(drop.x,drop.y,'#ffd23f',false);
+
+      // taxi movement
+      if(etaTotal){
+        if(!reduce){etaLeft=Math.max(0, etaLeft-dt);}
+        progress = 1 - (etaLeft/etaTotal);
+        var p=alongRoute(Math.min(1,progress));
+        taxiPos.x=p.x;taxiPos.y=p.y;
+        drawTaxi(p.x,p.y,p.ang);
+        // update UI
+        var mins=Math.max(0,Math.ceil(etaLeft/60));
+        document.getElementById('etaNum').textContent = mins;
+        document.getElementById('progBar').style.width = Math.max(6,progress*100).toFixed(0)+'%';
+        if(etaLeft<=0){
+          etaTotal=null;
+          document.getElementById('mapStatus').textContent='Taxi angekommen · gute Fahrt!';
+          document.getElementById('idleNote').textContent='Dein Taxi ist da. Michael wartet am Abholpunkt. 🚕';
+          showToast('Dein Taxi ist angekommen!');
+        }
+      } else {
+        // idle roam: taxi slowly circles near pickup
+        var a = t*0.01;
+        var rx = pickup.x + Math.cos(a)*26, ry = pickup.y + Math.sin(a)*18;
+        drawTaxi(rx,ry, a+Math.PI/2);
+      }
+
+      if(!reduce) raf=requestAnimationFrame(tick);
+      else drawStatic();
+    }
+    function drawStatic(){
+      // single frame for reduced motion
+      var p=alongRoute(etaTotal?0.45:0.0);
+      drawTaxi(p.x||pickup.x,p.y||pickup.y,p.ang||0);
+    }
+
+    function startRide(minutes){
+      etaTotal = minutes*60;
+      etaLeft = etaTotal;
+      progress = 0;
+      lastTick = 0;
+      document.getElementById('etaNum').textContent = minutes;
+      document.getElementById('progBar').style.width='6%';
+      if(reduce){drawGrid();drawRoute();pin(pickup.x,pickup.y,'#37e08a',false);pin(drop.x,drop.y,'#ffd23f',false);drawStatic();}
+    }
+    // expose
+    window.__startRide=startRide;
+
+    size();
+    if(reduce){drawGrid();drawRoute();pin(pickup.x,pickup.y,'#37e08a',false);pin(drop.x,drop.y,'#ffd23f',false);
+      var p0=alongRoute(0);drawTaxi(p0.x,p0.y,p0.ang);}
+    else raf=requestAnimationFrame(tick);
+    window.addEventListener('resize',function(){cancelAnimationFrame(raf);size();if(!reduce)raf=requestAnimationFrame(tick);else drawStatic();});
+  })();
+
+  // bridge booking -> map
+  window.startRide=function(m){ if(window.__startRide) window.__startRide(m); };
+
+})();
+</script>
